@@ -1,4 +1,4 @@
-package com.duoc.Semana6.Exception;
+package com.duoc.Semana6.dto;
 
 import java.time.LocalDate;
 

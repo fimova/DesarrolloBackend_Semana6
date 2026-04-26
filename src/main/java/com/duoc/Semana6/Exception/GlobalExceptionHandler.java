@@ -11,17 +11,19 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 
+import com.duoc.Semana6.dto.ErrorResponse;
+
 //esta clase escucha todas las excepciones del proyecto
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleNotFound(
-            ResourceNotFoundException ex,
-            WebRequest request
-    ) {
+    @ExceptionHandler(VideojuegoNotFoundException.class)
+        public ResponseEntity<ErrorResponse> handleNotFound(
+                VideojuegoNotFoundException ex,
+                WebRequest request
+        ) {
 
         log.error("Error: {}", ex.getMessage());
 

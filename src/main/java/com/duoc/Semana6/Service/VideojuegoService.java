@@ -1,13 +1,15 @@
 package com.duoc.Semana6.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.duoc.Semana6.Exception.VideojuegoNotFoundException;
 import com.duoc.Semana6.Model.Videojuego;
 import com.duoc.Semana6.Repository.VideojuegoRepository;
+import com.duoc.Semana6.dto.VideojuegoDTO;
+import com.duoc.Semana6.dto.VideojuegoMapper;
 
 @Service
 public class VideojuegoService {
@@ -15,44 +17,58 @@ public class VideojuegoService {
     @Autowired
     private VideojuegoRepository videojuegoRepository;
 
+    @Autowired
+    private VideojuegoMapper videojuegoMapper;
+
     //lista todos los videojuegos DISPONIBLES
-    public List<Videojuego> getAllVideojuegosDisponibles() {
-    return videojuegoRepository.findByIsDisponibleTrue();
+    public List<VideojuegoDTO> getAllVideojuegosDisponibles() {
+        List<Videojuego> lista = videojuegoRepository.findByIsDisponibleTrue();
+        return videojuegoMapper.toDTOList(lista);
     }
 
     //buscar videojuegos por ID
-    public Optional<Videojuego> getVideojuegoById(int id) {
-        return videojuegoRepository.findById(id);
+    public VideojuegoDTO getVideojuegoById(int id) {
+        Videojuego v = videojuegoRepository.findById(id)
+            .orElseThrow(() -> new VideojuegoNotFoundException("Videojuego no encontrado con id: " + id));
+
+        return videojuegoMapper.toDTO(v);
     }
 
     //buscar videojuegos por titulo
-    public List<Videojuego> getVideojuegoByTitulo(String titulo) {
-    return videojuegoRepository.findByTituloContainingIgnoreCase(titulo);
+    public List<VideojuegoDTO> getVideojuegoByTitulo(String titulo) {
+        return videojuegoMapper.toDTOList(
+            videojuegoRepository.findByTituloContainingIgnoreCase(titulo)
+        );
     }
 
     //filtrar por platforma. también se podría agregar sort by titulo o precio
-    public List<Videojuego> getVideojuegosByPlataforma (String plataforma) {
-    return videojuegoRepository.findByPlataformaContainingIgnoreCase(plataforma);
+    public List<VideojuegoDTO> getVideojuegosByPlataforma(String plataforma) {
+        return videojuegoMapper.toDTOList(
+            videojuegoRepository.findByPlataformaContainingIgnoreCase(plataforma)
+        );
     }
 
-    public Videojuego addVideojuego (Videojuego videojuego){
-        return videojuegoRepository.save(videojuego);
+    public VideojuegoDTO addVideojuego(Videojuego videojuego){
+        Videojuego saved = videojuegoRepository.save(videojuego);
+        return videojuegoMapper.toDTO(saved);
     }
 
-    public Optional<Videojuego> updateVideojuego(int id, Videojuego videojuego) {
-        if (videojuegoRepository.existsById(id)) {
-            videojuego.setId(id);
-            return Optional.of(videojuegoRepository.save(videojuego));
+    public VideojuegoDTO updateVideojuego(int id, Videojuego videojuego) {
+        if (!videojuegoRepository.existsById(id)) {
+            throw new VideojuegoNotFoundException("No existe videojuego con id: " + id);
         }
-        return Optional.empty();
+
+        videojuego.setId(id);
+        Videojuego updated = videojuegoRepository.save(videojuego);
+
+        return videojuegoMapper.toDTO(updated);
     }
 
-    public boolean deleteVideojuego (int id) {
-        if (videojuegoRepository.existsById(id)){
-            videojuegoRepository.deleteById(id);
-            return true;
+    public void deleteVideojuego(int id) {
+        if (!videojuegoRepository.existsById(id)) {
+            throw new VideojuegoNotFoundException("No existe videojuego con id: " + id);
         }
-        return false;
+        videojuegoRepository.deleteById(id);
     }
     
 }
